@@ -46,6 +46,9 @@ void runLeftWall() {
 	claw.brake();
 }
 
+
+
+
 void runLeftStanding() {
 	chassis.swingToPoint(23.5, -47.5, lemlib::DriveSide::RIGHT, 1500, {}, false);
 	toggle.move_relative(1400, 200);
@@ -95,6 +98,9 @@ void runLeftStanding() {
 	claw.brake();
 }
 
+
+
+
 void runRightWall() {
 	toggle.move_relative(300, 200);
 	chassis.moveToPoint(-12.5, chassis.getPose().y, 3000, {.maxSpeed = 60}, false);
@@ -129,6 +135,9 @@ void runRightWall() {
 	pros::delay(200);
 	claw.brake();
 }
+
+
+
 
 void runRightStanding() {
 	chassis.swingToPoint(-23.5, -47.5, lemlib::DriveSide::RIGHT, 1500, {}, false);
@@ -178,6 +187,9 @@ void runRightStanding() {
 	pros::delay(200);
 	claw.brake();
 }
+
+
+
 
 void runSkills() {
 	return;
