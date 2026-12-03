@@ -18,25 +18,34 @@ void on_center_button() {
  * to keep execution time for this mode under a few seconds.
  */
 void initialize() {
+	liftRot.set_position(0);
+
 	pros::lcd::initialize();
 	pros::lcd::clear();
 	pros::lcd::register_btn1_cb(on_center_button);
 
 	chassis.calibrate(); 
-    chassis.setPose(0.0, -63, 0);
     chassis.setBrakeMode(pros::E_MOTOR_BRAKE_COAST);
-
+	
+	claw.set_brake_mode(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD);
+	
 	toggle.set_brake_mode_all(pros::motor_brake_mode_e::E_MOTOR_BRAKE_HOLD);
-
+	
 	lv_obj_t* text = lv_label_create(lv_screen_active());
 	lv_obj_align(text, LV_ALIGN_TOP_LEFT, 30, 30);
-
+	
 	pros::Task screen_task([=]() {
-        while (true) {
-            lv_label_set_text(text, std::format("X: {:.2f}\nY: {:.2f}\nTheta: {:.2f}", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta).c_str());
-            pros::delay(20);
+		while (true) {
+			lv_label_set_text(text, std::format("X: {:.2f}\nY: {:.2f}\nTheta: {:.2f}", chassis.getPose().x, chassis.getPose().y, chassis.getPose().theta).c_str());
+			pros::delay(20);
         }
     });
+	lift.set_zero_position_all(0);
+	if (AUTO <= 2) {
+		chassis.setPose(-3.125, -63.375, 90);
+	} else {
+		chassis.setPose(3.125, -63.375, -90);
+	}
 }
 
 /**
@@ -70,7 +79,20 @@ void competition_initialize() {}
  */
 
 void autonomous() {
-	runLeft();
+	switch (AUTO) {
+		case 1:
+			runLeftWall();
+			break;
+		case 2:
+			runLeftStanding();
+			break;
+		case 3:
+			runRightWall();
+			break;
+		case 4:
+			runRightStanding();
+			break;
+	}
 }
 
 /**
@@ -87,7 +109,7 @@ void autonomous() {
  * task, not resume it from where it left off.
  */
 void opcontrol() {
-	bool clawOpen = 127;
+	int clawOpen = 127;
 	bool buttonPressing = false;
 	master.clear();
 	master.print(0,0, "Claw: %s", clawOpen ? "Open" : "Closed");
@@ -122,7 +144,7 @@ void opcontrol() {
 
 		// Lift
 		if (master.get_digital(DIGITAL_L2) && !master.get_digital(DIGITAL_L1)) {
-			lift.move(-127);
+			lift.move(-100);
 		} else if (master.get_digital(DIGITAL_L1) && !master.get_digital(DIGITAL_L2)) {
 			lift.move(127);
 		} else {
@@ -130,18 +152,18 @@ void opcontrol() {
 		}
 		
 		//claw
-		if (master.get_digital(DIGITAL_R2) && !buttonPressing) {
-			buttonPressing = true;
-			clawOpen = -clawOpen;
-			claw.move(clawOpen);
-		} else if (!master.get_digital(DIGITAL_R2) && buttonPressing) {
-			buttonPressing = false;
+		if (master.get_digital(DIGITAL_R1) && !master.get_digital(DIGITAL_R2)) {
+			claw.move(127);
+		} else if (master.get_digital(DIGITAL_R2) && !master.get_digital(DIGITAL_R1)) {
+			claw.move(-127);
+		} else {
+			claw.brake();
 		}
 		
 
-		if (master.get_digital(DIGITAL_R1)) {
+		if (master.get_digital(DIGITAL_Y)) {
 			toggle.move(127);
-		} else if (master.get_digital(DIGITAL_Y)) {
+		} else if (master.get_digital(DIGITAL_RIGHT)) {
 			toggle.move(-127);
 	 	} else {
 			toggle.brake();

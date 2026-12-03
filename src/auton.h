@@ -3,8 +3,10 @@
 #ifndef AUTON
 #define AUTON
 
-extern void runRight();
-extern void runLeft();
+extern void runRightStanding();
+extern void runRightWall();
+extern void runLeftStanding();
+extern void runLeftWall();
 extern void runSkills();
 
 #endif

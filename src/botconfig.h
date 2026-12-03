@@ -40,6 +40,11 @@ extern lemlib::ControllerSettings angular_controller;
 
 extern lemlib::Chassis chassis;
 
-extern lemlib::PID liftPID;
+extern pros::Distance frontDist;
+extern pros::Distance rightDist;
+extern pros::Distance leftDist;
+extern pros::Rotation liftRot;
+
+extern int AUTO;
 
 #endif
